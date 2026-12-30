@@ -138,3 +138,5 @@ vfox remove <plugin-name>
 vfox update <plugin-name>
 vfox update --all # 更新所有已安装插件
 ```
+
+目录为链接的插件不会被更新，以免链接被替换为副本：`vfox update <plugin-name>` 会报错并说明原因，`vfox update --all` 会跳过它。

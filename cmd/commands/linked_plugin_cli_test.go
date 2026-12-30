@@ -71,3 +71,24 @@ func TestUpdateAllSkipsALinkedPluginDirectory(t *testing.T) {
 	mustContain(t, "checkout", readFile(t, filepath.Join(checkout, "main.lua")), "0.0.1")
 	mustContain(t, "beta", readFile(t, filepath.Join(plugins, "beta", "main.lua")), "0.0.2")
 }
+
+func TestUpdateKeepsALinkedPluginDirectory(t *testing.T) {
+	f := newCLIFixture(t, false)
+	newer := filepath.Join(f.root, "alpha.lua")
+	must(t, os.WriteFile(newer, []byte(strings.Replace(alphaPlugin, "0.0.1", "0.0.2", 1)), 0644))
+	f.writePlugin(t, "alpha", alphaPlugin+"\nPLUGIN.updateUrl = \""+filepath.ToSlash(newer)+"\"\n")
+	checkout := filepath.Join(f.root, "checkout")
+	link := filepath.Join(f.shared, "plugin", "alpha")
+	must(t, os.Rename(link, checkout))
+	linkDirectory(t, checkout, link)
+
+	r := f.run(t, "update", "alpha")
+	if r.code == 0 {
+		t.Error("update alpha succeeded, want it to fail for a linked plugin")
+	}
+	mustContain(t, "update alpha", r.output(), "is a link")
+	if !env.IsDirSymlink(link) {
+		t.Error("update alpha replaced the link to the checkout")
+	}
+	mustContain(t, "checkout", readFile(t, filepath.Join(checkout, "main.lua")), "0.0.1")
+}

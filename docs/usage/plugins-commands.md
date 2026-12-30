@@ -138,3 +138,5 @@ Update a specified or all plugin(s)
 vfox update <plugin-name>
 vfox update --all # update all installed plugins
 ```
+
+A plugin whose directory is a link is not updated, so that the link is not replaced with a copy: `vfox update <plugin-name>` fails and says so, and `vfox update --all` skips it.
